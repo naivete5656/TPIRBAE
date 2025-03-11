@@ -29,7 +29,7 @@ color_pallet = np.array(color_pallet) / 255
 
 
 def load_dataset(args, feat_path):
-    adata_org = ad.read_h5ad(f"{args.data_dir}/adata.h5ad")
+    adata_org = ad.read_h5ad(f"{args.proc_dir}/adata.h5ad")
 
     wsi_paths = sorted(Path(feat_path).glob("*.pt"))
 

@@ -21,13 +21,6 @@ import pytorch_lightning as pl
 from einops import rearrange
 
 from .simple_model import Classifier
-from .trainer_utils import (
-    make_dirs,
-    save_results,
-    remap_checkpoint_keys,
-    calculate_corr,
-)
-from .loss_functions import pearsonrloss, peasonmse
 from .trainer_clip import TraingCLIPModel
 
 ClassLabelList = [
@@ -322,91 +315,3 @@ class TraingSupModel(pl.LightningModule):
         torch.save(f1_each, f"{save_path}/f1_each")
 
         return loss.cpu(), accs, mac_f1
-
-
-class TraingSupCLIPModel(TraingSupModel):
-    def __init__(
-        self,
-        run_name,
-        fold=None,
-        **kwargs,
-    ):
-        super().__init__()
-
-        self.run_name = run_name
-        self.save_hyperparameters()
-        self.learning_rate = kwargs["learning_rate"]
-
-        # Initialize best metrics
-        self.best_loss = np.inf
-        self.best_f1 = 0
-
-        self.criterion = nn.CrossEntropyLoss()
-
-        # define model
-        if "clip" in run_name:
-            ckpt_path = f"ckpts/exps/{run_name}/{fold}-{run_name}.ckpt"
-            model = TraingCLIPModel.load_from_checkpoint(ckpt_path)
-            self.feature_extractor = model.model.image_encoder
-            self.projector = model.model.image_projection
-        # else:
-        # self.feature_extractor =
-        # self.projector = nn.Identity()
-
-        # Global Encoder
-        self.clf = Classifier(
-            kwargs["emb_dim"],
-            kwargs["num_classes"],
-        )
-
-        self.validation_step_outputs = []
-
-    def forward(self, wsi):
-        output = self.feature_extractor(wsi)
-        return output
-
-
-class TraingMulModel(TraingSupModel):
-
-    def __init__(
-        self,
-        run_name,
-        **kwargs,
-    ):
-        super().__init__(run_name, **kwargs)
-
-        # Global Encoder
-        self.model = MulModel(
-            kwargs["emb_dim"],
-            num_classes=kwargs["num_classes"],
-            num_genes=kwargs["num_genes"],
-        )
-
-        self.loss_mode = kwargs["loss"]
-
-    def forward(self, wsi, train=False):
-        # Global tokens
-        output = self.model(wsi, train)
-        return output
-
-    def training_step(self, batch, batch_idx):
-        """Train the model. Transfer knowledge from fusion to each module."""
-        wsis, labels, exps, latents, img_poses, names = batch
-
-        preds, pred_exps = self(wsis, train=True)
-
-        # loss = self.criterion(preds[labels != 99], labels[labels != 99])
-        loss = self.criterion(preds, labels)
-
-        if self.loss_mode == "latent":
-            rec_loss = F.mse_loss(pred_exps, latents)
-        elif self.loss_mode == "exps":
-            rec_loss = F.mse_loss(pred_exps, exps)
-        elif self.loss_mode == "pat":
-            rec_loss = self.criterion(pred_exps, names)
-        elif self.loss_mode == "img_rec":
-            rec_loss = F.mse_loss(pred_exps, wsis)
-        elif self.loss_mode == "only":
-            total_loss = loss
-        self.log("train_loss", total_loss, sync_dist=True)
-        return total_loss

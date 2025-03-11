@@ -7,8 +7,6 @@ from .modules import CLIPModel
 from .loss_functions import (
     clip,
     contrastive,
-    contrastive_inpat_trans,
-    multitask_loss,
 )
 
 ClassLabelList = [
@@ -136,84 +134,3 @@ class TraingCLIPModel(pl.LightningModule):
     def encode_image(self, wsi):
         output = self.model.encode_image(wsi)
         return output
-
-
-class TraingTransCLIPModel(TraingCLIPModel):
-    def __init__(
-        self,
-        run_name,
-        **kwargs,
-    ):
-        super().__init__(run_name, **kwargs)
-
-        self.loss_mode = kwargs["gene_loss"]
-        if "multi_task" in self.loss_mode:
-            self.model.add_multi_task_branch(self.loss_mode)
-            self.criterion = multitask_loss
-        else:
-            self.criterion = contrastive_inpat_trans
-
-    def training_step(self, batch, batch_idx):
-        """Train the model. Transfer knowledge from fusion to each module."""
-        wsis, exps, img_poses, img_labels, gene_labels, names = batch
-
-        if "multi_task" not in self.loss_mode:
-            img_emb, spt_emb = self(wsis, exps)
-            loss, cont_loss, gene_loss = self.criterion(
-                img_emb, spt_emb, img_labels, gene_labels, names, exps, self.loss_mode
-            )
-
-        else:
-            img_emb, spt_emb, rec, y = self(wsis, exps)
-
-            loss, cont_loss, gene_loss = self.criterion(
-                img_emb,
-                spt_emb,
-                img_labels,
-                gene_labels,
-                names,
-                exps,
-                self.loss_mode,
-                rec,
-                y,
-            )
-
-        self.log("train_loss", loss, sync_dist=True)
-        self.log("train_cont_loss", cont_loss, sync_dist=True)
-        self.log("train_gene_loss", gene_loss, sync_dist=True)
-        return loss
-
-    def validation_step(self, batch, batch_idx):
-        wsis, exps, img_poses, img_labels, gene_labels, names = batch
-
-        if "multi_task" not in self.loss_mode:
-            img_emb, spt_emb = self(wsis, exps)
-            loss, cont_loss, gene_loss = self.criterion(
-                img_emb, spt_emb, img_labels, gene_labels, names, exps, self.loss_mode
-            )
-
-        else:
-            img_emb, spt_emb, rec, y = self(wsis, exps)
-
-            loss, cont_loss, gene_loss = self.criterion(
-                img_emb,
-                spt_emb,
-                img_labels,
-                gene_labels,
-                names,
-                exps,
-                self.loss_mode,
-                rec,
-                y,
-            )
-
-        self.log(
-            "valid_loss",
-            loss,
-            on_epoch=True,
-            prog_bar=True,
-            logger=True,
-            sync_dist=True,
-        )
-        self.log("valid_cont_loss", cont_loss, sync_dist=True)
-        self.log("valid_gene_loss", gene_loss, sync_dist=True)

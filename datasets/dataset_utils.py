@@ -50,3 +50,45 @@ def cont_collate_fn(batch: tuple):
         name.append(item[4])
 
     return torch.stack(patches), torch.Tensor(labels), torch.stack(exps), pos, name
+
+
+def clip_collate_fn(batch: tuple):
+    patches, exps, pos, img_label, gene_label, name = [], [], [], [], [], []
+    for item in batch:
+        patches.append(item[0])
+        exps.append(item[1])
+        pos.append(item[2])
+        img_label.append(item[3])
+        name.append(item[4])
+
+    return (
+        torch.stack(patches),
+        torch.stack(exps),
+        pos,
+        torch.Tensor(img_label),
+        np.array(name),
+    )
+
+
+def scvi_collate_fn(batch: tuple):
+    patches, exps, pos, img_label, gene_label, name = [], [], [], [], [], []
+    for item in batch:
+        patches.append(item[0])
+        exps.append(item[1])
+        pos.append(item[2])
+        img_label.append(item[3])
+        gene_label.append(item[4])
+        name.append(item[5])
+    try:
+        gene_label = torch.Tensor(gene_label)
+    except:
+        gene_label = torch.stack(gene_label)
+
+    return (
+        torch.stack(patches),
+        torch.stack(exps),
+        pos,
+        torch.Tensor(img_label),
+        gene_label,
+        np.array(name),
+    )

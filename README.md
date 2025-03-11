@@ -28,6 +28,11 @@ python preprocessing_dataset.py --data_dir ${DATADIR}/data --save_dir ${PROCDATA
 python ./feature_extraction/fe_main.py --proc_dir ${PROCDATADIR} --save_dir ${OUTPUTDIR}
 ```
 
+## Run benchmark
+```
+bash ./run_benchmark.sh
+```
+
 ## Contrastive learning
 
 python main.py --config_name {} --exp_id 
@@ -38,7 +43,7 @@ python main.py --config_name {} --exp_id
 
 
 ## Acknowledge
-- Our code is 
+Our code refer following works:
 - [HisToGene](https://github.com/maxpmx/HisToGene), licensed under the MIT License.
 - [BLEEP](https://github.com/bowang-lab/BLEEP), licensed under [the Apache License ver2](https://github.com/bowang-lab/BLEEP?tab=Apache-2.0-1-ov-file#readme).
 - [TRIPLEX](https://github.com/NEXGEM/TRIPLEX)

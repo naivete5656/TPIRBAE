@@ -2,8 +2,9 @@ import torch
 from torch.utils.data import DataLoader
 
 from .dataset_utils import *
-from .dataset import STDataset, AnnotDataset
-from .propose_dataset import *
+from .dataset import AnnotDataset
+from .clip_dataset import TransGuideDataset
+from .propose_dataset import SCVIGuidedDataset
 
 
 def build_dataloader(mode, fold, cfg, batch_size):

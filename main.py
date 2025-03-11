@@ -28,7 +28,7 @@ def get_parse():
     parser.add_argument(
         "--config_name",
         type=str,
-        default="config/her2st/bleep-resnet50",
+        default="config/her2st/scvi-resnet50",
         help="logger path.",
     )
     parser.add_argument("--save_day", action="store_true")
