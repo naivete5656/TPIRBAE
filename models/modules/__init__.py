@@ -1,0 +1,1 @@
+from .CLIP import CLIPModel, load_model_weights
