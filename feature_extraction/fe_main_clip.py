@@ -52,7 +52,7 @@ def get_parse():
     parser.add_argument("--proc_dir", type=str, default="data/processed/her2st")
     parser.add_argument("--run_name", type=str, default="clip-resnet50")
     parser.add_argument("--trainer", type=str, default="TraingCLIPModel")
-    parser.add_argument("--wo_fold", action="store_true")
+    parser.add_argument("--wo_fold", action="store_false")
     parser.add_argument("--exp_id", type=int, default=0)
     parser.add_argument("--epoch", type=int, default=4)
     parser.add_argument("--option", type=str, default=None)
