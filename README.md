@@ -6,7 +6,7 @@
 [[Paper](https://arxiv.org/abs/2503.07173)]
 
 <div style="text-align:center;">
-    <img src="./figs/overview.pdf" alt="Overview" width="680">
+    <img src="./figs/overview.png" alt="Overview" width="680">
 </div>
 
 
