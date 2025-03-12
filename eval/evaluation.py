@@ -10,7 +10,7 @@ def get_parse():
     parser.add_argument(
         "--config_name",
         type=str,
-        default="config/her2st/scratch-resnet50",
+        default="config/her2st/scanvi-resnet50",
         help="logger path.",
     )
     parser.add_argument("--save_day", action="store_true")
@@ -30,6 +30,7 @@ if __name__ == "__main__":
         method = prj_names[0] + "_" + args.loss_type
         run_name = "-".join([method] + prj_names[1:])
 
+    print(run_name)
     model, backbone = run_name.split("-")
 
     save_path = Path(f"outputs/test_result/{backbone}/{model}")
